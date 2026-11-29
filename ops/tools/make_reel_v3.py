@@ -1,4 +1,4 @@
-"""릴스 v3 (2026-11-28, 첫 3초 이탈 개선판)
+"""릴스 v3 (2026-11-28, 첫 3초 이탈 개선판) — 2026-11-29: 배경·강조색이 시리즈 테마(themes.py)를 따름
 기준선: 릴스 평균 시청 2.3~3.7초(24초 영상) → 대부분 표지에서 이탈.
 바뀐 점
  1) 0.9초 '훅 프레임': 큰 주황 숫자 + 짧은 두 줄 (cards.json 의 reel_hook) — 첫 장면부터 결론을 던진다.
@@ -15,6 +15,8 @@
 import json, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from themes import pick_theme, hex2rgb
 
 FD = Path.home() / ".local/share/fonts"
 def F(w, s): return ImageFont.truetype(str(FD / f"Pretendard-{w}.otf"), s)
@@ -22,6 +24,7 @@ NAVY, ORANGE, WHITE, DIM = (15, 39, 66), (255, 122, 26), (255, 255, 255), (150, 
 W, H, CARD_Y = 1080, 1920, 300          # 카드(1080x1350)는 y=300~1650. 아래 270px 는 인스타 UI 영역이라 비워 둔다.
 
 d = Path(sys.argv[1]); spec = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+_t = pick_theme(spec); NAVY, ORANGE = hex2rgb(_t["dark"]), hex2rgb(_t["accent"])   # v3: 시리즈 색을 따른다
 out = sys.argv[3] if len(sys.argv) > 3 else str(d / "reel.mp4")
 cards = sorted(d.glob("card_*.jpg")); n = len(cards)
 cover = spec["cards"][0]
